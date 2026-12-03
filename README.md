@@ -269,4 +269,4 @@ npm test
 
 ## Licence
 
-To be confirmed before the repository is published.
+MIT. See [LICENSE](LICENSE).

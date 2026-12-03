@@ -14,6 +14,5 @@
     "test": "node --test \"test/**/*.test.js\"",
     "check": "node bin/sqlpg-check.js"
   },
-  "license": "UNLICENSED",
-  "private": true
+  "license": "MIT",
 }
