@@ -1,0 +1,19 @@
+{
+  "name": "sqlpg-check",
+  "version": "1.0.0",
+  "description": "Static checker for SQL Server scripts being converted to PostgreSQL. Flags syntax that will fail and behaviour that changes silently.",
+  "type": "module",
+  "bin": {
+    "sqlpg-check": "bin/sqlpg-check.js"
+  },
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "check": "node bin/sqlpg-check.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
