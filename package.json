@@ -14,5 +14,22 @@
     "test": "node --test \"test/**/*.test.js\"",
     "check": "node bin/sqlpg-check.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeoffDavison/sqlserver-to-postgres-syntax-checker.git"
+  },
+  "homepage": "https://github.com/GeoffDavison/sqlserver-to-postgres-syntax-checker#readme",
+  "bugs": {
+    "url": "https://github.com/GeoffDavison/sqlserver-to-postgres-syntax-checker/issues"
+  },
+  "keywords": [
+    "sql-server",
+    "postgresql",
+    "migration",
+    "linter",
+    "sql",
+    "tsql"
+  ],
+  "author": "Geoff Davison"
 }

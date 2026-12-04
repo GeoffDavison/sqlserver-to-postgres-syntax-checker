@@ -1,5 +1,7 @@
 # sqlpg-check
 
+![sqlpg-check: SQL Server to PostgreSQL differences that run without an error](docs/infographic.png)
+
 A static checker for SQL Server scripts that are being converted to PostgreSQL.
 
 Most conversion tools catch syntax that will not run. The expensive problems are the ones that do run: a search that quietly returns nothing because PostgreSQL compares text case-sensitively, an `UPDATE ... FROM` that now touches every row, a `LOG()` that changed base. `sqlpg-check` looks for both kinds and tells you what to change.
@@ -15,8 +17,8 @@ It is a linter, not a parser. It reads patterns, so expect the odd false positiv
 ## Install
 
 ```bash
-git clone <this repository>
-cd sqlpg-check
+git clone https://github.com/GeoffDavison/sqlserver-to-postgres-syntax-checker.git
+cd sqlserver-to-postgres-syntax-checker
 npm link            # optional: puts `sqlpg-check` on your PATH
 ```
 
