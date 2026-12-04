@@ -46,7 +46,7 @@ orders.sql
   1:24  error   PG-DML-010  alias = expression in a select list is not valid
   2:6  warning PG-IDENT-008  dbo schema does not exist in PostgreSQL
   2:17  error   PG-DML-011  WITH (NOLOCK) is not valid in PostgreSQL
-  3:7  warning PG-CASE-001  "CustomerName = 'rice'" matches 'Rice' for 'rice' in SQL Server
+  3:7  warning PG-CASE-001  "CustomerName = 'rice'" finds a stored 'Rice' in SQL Server
                             (default CI collation) but not in PostgreSQL. ...
       Fix: Decide per column. Use citext or a nondeterministic ICU collation ...
   4:12  warning PG-CASE-002  LIKE is case-sensitive in PostgreSQL
@@ -124,7 +124,7 @@ sqlpg-check -f json ./migrations > report.json
           "ruleId": "PG-CASE-001",
           "severity": "warning",
           "category": "case",
-          "message": "\"CustomerName = 'rice'\" matches 'Rice' for 'rice' in SQL Server ...",
+          "message": "\"CustomerName = 'rice'\" finds a stored 'Rice' in SQL Server ...",
           "advice": "Decide per column. Use citext ...",
           "line": 3,
           "column": 7,
@@ -196,7 +196,7 @@ These run without error and return different results. They are the main reason t
 
 | Rule | SQL Server | PostgreSQL |
 |------|------------|------------|
-| `PG-CASE-001/002/003` | `name = 'rice'` matches `Rice` (default collation) | Does not match. Trailing spaces also stop being ignored |
+| `PG-CASE-001/002/003` | `name = 'rice'` finds a stored `Rice` (default collation) | Finds nothing. Trailing spaces also stop being ignored |
 | `PG-NULL-005` | `ORDER BY` puts NULLs first | NULLs last |
 | `PG-NULL-004` | `UNIQUE` allows one NULL | Allows many |
 | `PG-DML-004` | `UPDATE t SET ... FROM t JOIN u` | `t` in `FROM` is a second copy: every row is updated |

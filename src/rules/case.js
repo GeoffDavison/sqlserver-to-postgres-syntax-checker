@@ -21,7 +21,7 @@ export const rules = [
     pattern: new RegExp(`(${REF})\\s*(?:=|<>|!=)\\s*${STR}|${STR}\\s*(?:=|<>|!=)\\s*${REF}`, 'gi'),
     filter: (m, ctx) => PREDICATE_WORDS.has(prevWord(ctx.code, m.index)),
     message: (m) =>
-      `"${m[0].replace(/\s+/g, ' ')}" matches 'Rice' for 'rice' in SQL Server (default CI collation) but not in PostgreSQL. Trailing spaces are also ignored in SQL Server only.`,
+      `"${m[0].replace(/\s+/g, ' ')}" finds a stored 'Rice' in SQL Server (default CI collation) but not in PostgreSQL, where the case must match exactly. Trailing spaces are also ignored in SQL Server only.`,
     advice: CASE_ADVICE,
   },
   {
