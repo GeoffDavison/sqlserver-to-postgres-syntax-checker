@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CORRECTED NCHAR, BIT AND UNSIZED CHAR ADVICE: ALL THREE ARE ACCEPTED BY POSTGRESQL WITH DIFFERENT MEANING                                    |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: DATA TYPE MAPPING RULES FOR UNICODE, MAX, BIT, DATETIME, GUID, MONEY, ROWVERSION, DECIMAL AND CAST TO INTEGER               |
 */
 
@@ -18,9 +19,9 @@ export const rules = [
     id: 'PG-TYPE-001',
     severity: 'error',
     category: 'type',
-    title: 'NVARCHAR / NCHAR / NTEXT do not exist in PostgreSQL',
+    title: 'NVARCHAR / NTEXT do not exist in PostgreSQL; NCHAR is accepted as char',
     pattern: /\b(?:N(?:VAR)?CHAR|NTEXT)\b/gi,
-    advice: 'Use varchar(n) or text. PostgreSQL strings are Unicode already and n counts characters.',
+    advice: 'Use varchar(n) or text. PostgreSQL strings are Unicode already and n counts characters. nchar(n) is accepted as a synonym for blank-padded char(n).',
   },
   {
     id: 'PG-TYPE-002',
@@ -42,10 +43,10 @@ export const rules = [
     id: 'PG-TYPE-004',
     severity: 'error',
     category: 'type',
-    title: 'BIT becomes boolean, and boolean does not compare with 1 or 0',
+    title: 'BIT is a bit string in PostgreSQL, not a flag: use boolean',
     pattern: /\bBIT\b/gi,
     advice:
-      'Use boolean. Rewrite flag = 1 as flag (or = true), values 1/0 as true/false, and check client mappings: drivers return true/false, not 1/0.',
+      'PostgreSQL accepts BIT but creates bit(1), which rejects integer 1 and 0 without a cast. Use boolean. Rewrite flag = 1 as flag (or = true), values 1/0 as true/false, and check client mappings: drivers return true/false, not 1/0.',
   },
   {
     id: 'PG-TYPE-005',
@@ -127,9 +128,9 @@ export const rules = [
     id: 'PG-TYPE-014',
     severity: 'warning',
     category: 'type',
-    title: 'CHAR / VARCHAR without a length: SQL Server uses 1 (declarations) or 30 (CAST); PostgreSQL is unbounded',
+    title: 'CHAR / VARCHAR without a length: SQL Server uses 1 (declarations) or 30 (CAST); PostgreSQL varchar is unbounded and char is 1',
     pattern: /\bN?(?:VAR)?CHAR\b(?!\s*\()/gi,
-    advice: 'State the length, or use text. Code that relied on silent truncation to 1 or 30 characters will now keep the full string.',
+    advice: 'State the length, or use text. CAST(x AS VARCHAR) cut to 30 characters in SQL Server and keeps everything in PostgreSQL; CAST(x AS CHAR) kept 30 in SQL Server and keeps 1 in PostgreSQL.',
   },
   {
     id: 'PG-TYPE-015',

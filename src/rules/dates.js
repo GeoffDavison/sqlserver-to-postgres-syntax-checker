@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | DATEADD CASTS STRING LITERALS, MILLISECOND EXTRACT NOTE, LOCALTIMESTAMP AND CONVERT WORDING CORRECTED                                        |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: DATE AND TIME RULES FOR GETDATE, DATEADD, DATEDIFF BOUNDARIES, DATEPART, WEEKDAY, CONVERT STYLES, LITERALS AND TIME ZONES   |
 */
 
@@ -36,7 +37,8 @@ function dateAdd(c) {
   const unit = UNIT[u.text.toLowerCase()];
   if (!unit) return undefined;
   const iv = { quarter: "interval '3 months'", dow: "interval '1 day'", doy: "interval '1 day'" }[unit] || `interval '1 ${unit}'`;
-  return `${wrap(e.text)} + ${wrap(n.text)} * ${iv}`;
+  const base = /^N?'/.test(e.text.trim()) ? `${e.text.trim().replace(/^N/, '')}::timestamp` : wrap(e.text);
+  return `${base} + ${wrap(n.text)} * ${iv}`;
 }
 
 function dateDiff(c) {
@@ -68,7 +70,7 @@ export const rules = [
     pattern: /\b(GETDATE|GETUTCDATE|SYSDATETIME|SYSUTCDATETIME|SYSDATETIMEOFFSET)\s*\(\s*\)/gi,
     message: (m) => `${m[1].toUpperCase()}() has no PostgreSQL equivalent by that name`,
     advice: (m) =>
-      `Use ${NOW_MAP[m[1].toUpperCase()]}. now() and CURRENT_TIMESTAMP are fixed at the start of the transaction; use clock_timestamp() where the wall clock is needed inside a long transaction.`,
+      `Use ${NOW_MAP[m[1].toUpperCase()]}. now(), CURRENT_TIMESTAMP and localtimestamp are fixed at the start of the transaction; use clock_timestamp() where the wall clock is needed inside a long transaction.`,
   },
   {
     id: 'PG-DATE-002',
@@ -102,7 +104,8 @@ export const rules = [
       const unit = c.args[0] && UNIT[c.args[0].text.toLowerCase()];
       const expr = c.args[1] ? c.args[1].text.trim() : 'x';
       let advice = 'Use EXTRACT(field FROM x), or to_char(x, \'FMMonth\') for names.';
-      if (unit) advice = `Use EXTRACT(${unit.toUpperCase()} FROM ${expr}), or to_char(${expr}, 'FMMonth' / 'FMDay') for names.`;
+      if (unit === 'millisecond') advice = `EXTRACT(MILLISECONDS FROM x) includes the seconds (28.5 s gives 28500). Use EXTRACT(MILLISECONDS FROM ${expr})::int % 1000.`;
+      else if (unit) advice = `Use EXTRACT(${unit.toUpperCase()} FROM ${expr}), or to_char(${expr}, 'FMMonth' / 'FMDay') for names.`;
       return { index: c.index, length: c.length, advice };
     }),
   },
@@ -135,7 +138,7 @@ export const rules = [
     id: 'PG-DATE-009',
     severity: 'error',
     category: 'date',
-    title: 'CONVERT does not exist',
+    title: 'CONVERT(type, value, style) is not valid (PostgreSQL convert() changes text encoding)',
     check: (ctx) => ctx.calls('CONVERT').map((c) => {
       const [t, e, s] = c.args;
       const style = s && STYLES[Number(s.text)];

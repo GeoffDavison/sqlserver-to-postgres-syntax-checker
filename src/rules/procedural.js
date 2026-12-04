@@ -1,13 +1,14 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CORRECTED TRANCOUNT ADVICE AND ADDED CHECK CONSTRAINT SQLSTATE TO ERROR MAP                                                                  |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: PROCEDURAL AND TRANSACTION RULES FOR VARIABLES, CONTROL FLOW, TRY CATCH, ERRORS, EXEC, TEMP TABLES, TRIGGERS, CURSORS       |
 */
 
 const SYSVARS = {
   ROWCOUNT: 'GET DIAGNOSTICS n = ROW_COUNT; straight after the statement',
   ERROR: 'an EXCEPTION block with SQLSTATE / SQLERRM',
-  TRANCOUNT: 'nothing: PostgreSQL has no nested transaction count (pg_current_xact_id_if_assigned() tells you if one is open)',
+  TRANCOUNT: 'nothing: PostgreSQL has no nested transaction count, so restructure code that branches on it',
   FETCH_STATUS: 'FOUND, or a FOR rec IN SELECT ... LOOP',
   SPID: 'pg_backend_pid()',
   VERSION: 'version()',
@@ -32,7 +33,7 @@ const SYSPROCS = {
 };
 
 const CATCH_MAP =
-  '2627/2601 unique violation = 23505, 547 foreign key = 23503, 515 not null = 23502, 1205 deadlock = 40P01, 8152 truncation = 22001, 245/8114 conversion = 22P02';
+  '2627/2601 unique violation = 23505, 547 foreign key = 23503 (check constraint = 23514), 515 not null = 23502, 1205 deadlock = 40P01, 8152 truncation = 22001, 245/8114 conversion = 22P02';
 
 export const rules = [
   {

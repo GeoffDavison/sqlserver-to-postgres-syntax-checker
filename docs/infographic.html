@@ -1,6 +1,7 @@
 <!--
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CORRECTED CASE EXAMPLE TO SHOW STORED VALUE, CORRECTED UPDATE FROM AND IDENTIFIER TILES, TIGHTENED LAYOUT                                    |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: STATIC INFOGRAPHIC FOR LINKEDIN INTRODUCING SQLPG-CHECK, RENDERED TO PNG                                                    |
 -->
 <!doctype html>
@@ -65,10 +66,10 @@
   <h3 class="sec">More that change without an error</h3>
   <div class="grid">
     <div class="tile"><div class="k mono">ORDER BY col</div><div class="v">NULLs first <span class="arrow">&rarr;</span> <em>NULLs last</em></div></div>
-    <div class="tile"><div class="k mono">UPDATE t ... FROM t JOIN u</div><div class="v">Updates matching rows <span class="arrow">&rarr;</span> <em>can update every row</em></div></div>
+    <div class="tile"><div class="k mono">UPDATE t ... FROM t AS x JOIN u</div><div class="v">Updates matching rows <span class="arrow">&rarr;</span> <em>can update every row</em></div></div>
     <div class="tile"><div class="k mono">LOG(x)</div><div class="v">Natural log <span class="arrow">&rarr;</span> <em>base 10</em></div></div>
     <div class="tile"><div class="k mono">CAST(1.9 AS INT)</div><div class="v">1 <span class="arrow">&rarr;</span> <em>2</em></div></div>
-    <div class="tile"><div class="k mono">[OrderId]</div><div class="v">Any case <span class="arrow">&rarr;</span> <em>orderid</em>: row.OrderId is undefined</div></div>
+    <div class="tile"><div class="k mono">SELECT OrderId ...</div><div class="v">Key OrderId <span class="arrow">&rarr;</span> <em>orderid</em>: row.OrderId is undefined</div></div>
     <div class="tile"><div class="k mono">UNIQUE</div><div class="v">One NULL allowed <span class="arrow">&rarr;</span> <em>many allowed</em></div></div>
   </div>
 

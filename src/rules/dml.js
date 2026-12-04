@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CORRECTED UPDATE FROM MESSAGE, DELETE RETURNING ADVICE AND SELECT INTO SEVERITY AFTER TESTING AGAINST POSTGRESQL                             |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: DML AND QUERY RULES FOR TOP, UPDATE FROM SELF JOIN, DELETE FORMS, OUTPUT, MERGE, HINTS, APPLY, PIVOT, RECURSIVE CTE, GO      |
 */
 import { matchParen, splitArgs } from '../scan.js';
@@ -72,7 +73,7 @@ export const rules = [
     id: 'PG-DML-004',
     severity: 'error',
     category: 'query',
-    title: 'UPDATE ... FROM repeats the target table: PostgreSQL treats it as a second, unrelated copy',
+    title: 'UPDATE ... FROM repeats the target table: PostgreSQL rejects it, or treats it as a second, unrelated copy',
     check: (ctx) => {
       const hits = [];
       for (const st of ctx.statements) {
@@ -88,7 +89,8 @@ export const rules = [
       }
       return hits;
     },
-    message: () => 'UPDATE t SET ... FROM t JOIN u updates every row of t in PostgreSQL, because the FROM copy of t is not the row being updated',
+    message: () =>
+      'PostgreSQL rejects an aliased target (relation "o" does not exist) and a repeated name (table name specified more than once). The tempting repair, UPDATE t SET ... FROM t AS x JOIN u, runs and can update every row of t, because x is a separate scan of the table',
     advice: 'Do not repeat the target: UPDATE t SET a = u.a FROM u WHERE u.id = t.id. For an aliased target, drop the alias from FROM and join on the target name.',
   },
   {
@@ -127,7 +129,7 @@ export const rules = [
     title: 'OUTPUT clause is not valid',
     pattern: /\bOUTPUT\s+(?:INSERTED|DELETED|\$ACTION)\b/gi,
     advice:
-      'Use RETURNING. inserted.* becomes plain column names; deleted.* and old values need PostgreSQL 18 (RETURNING old.col). OUTPUT ... INTO @table becomes a CTE or INSERT ... SELECT from a data-modifying CTE.',
+      'Use RETURNING. inserted.* becomes plain column names, and DELETE ... RETURNING * returns the deleted rows. Old values from an UPDATE (deleted.col) need PostgreSQL 18 (RETURNING old.col). OUTPUT ... INTO @table becomes a CTE or INSERT ... SELECT from a data-modifying CTE.',
   },
   {
     id: 'PG-DML-008',
@@ -140,9 +142,9 @@ export const rules = [
   },
   {
     id: 'PG-DML-009',
-    severity: 'error',
+    severity: 'warning',
     category: 'query',
-    title: 'SELECT ... INTO creates a table in SQL Server',
+    title: 'SELECT ... INTO creates a table in plain SQL but fills variables inside PL/pgSQL',
     check: (ctx) => {
       const hits = [];
       for (const st of ctx.statements) {
@@ -152,7 +154,7 @@ export const rules = [
       }
       return hits;
     },
-    advice: 'Use CREATE TABLE t AS SELECT ... (or CREATE TEMP TABLE t AS SELECT ...). In PL/pgSQL, SELECT ... INTO var fills a variable instead.',
+    advice: 'Use CREATE TABLE t AS SELECT ... (or CREATE TEMP TABLE t AS SELECT ...). Plain PostgreSQL accepts SELECT ... INTO new_table, but inside a function the same statement is read as an assignment to variables. #temp targets are not valid at all.',
   },
   {
     id: 'PG-DML-010',

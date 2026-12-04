@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | REMOVED LOG10 FROM RENAMES (EXISTS IN POSTGRESQL), CORRECTED FORMAT, STRING PLUS NUMBER AND ROUND ADVICE AFTER TESTING AGAINST POSTGRESQL    |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: FUNCTION, OPERATOR, NUMERIC AND STRING RULES INCLUDING RENAME MAP, REWRITE MAP, LEN, CHARINDEX, LOG, AVG, XOR               |
 */
 
@@ -17,7 +18,6 @@ const RENAMES = {
   NEWID: ['gen_random_uuid()', 'Output is lower case; SQL Server prints upper case.'],
   NEWSEQUENTIALID: ['uuidv7() (PostgreSQL 18) or an extension'],
   RAND: ['random()', 'RAND(seed) becomes setseed(x) then random().'],
-  LOG10: ['log(x)', 'log(x) is base 10 in PostgreSQL.'],
   SQUARE: ['power(x, 2)'],
   ATN2: ['atan2(y, x)'],
   USER_NAME: ['current_user'],
@@ -99,7 +99,10 @@ export const rules = [
     category: 'function',
     title: 'Function needs rewriting',
     pattern: new RegExp(`\\b(${alt(REWRITES)})\\s*\\(`, 'gi'),
-    message: (m) => `${m[1].toUpperCase()}() is not available in PostgreSQL`,
+    message: (m) =>
+      m[1].toUpperCase() === 'FORMAT'
+        ? 'FORMAT() exists in PostgreSQL but is printf-style, not a date and number formatter'
+        : `${m[1].toUpperCase()}() is not available in PostgreSQL`,
     advice: (m) => `Use ${REWRITES[m[1].toUpperCase()]}.`,
   },
   {
@@ -201,16 +204,16 @@ export const rules = [
     category: 'number',
     title: 'ROUND with a third argument truncates in SQL Server',
     check: (ctx) => ctx.calls('ROUND').filter((c) => c.args.length === 3).map((c) => ({ index: c.index, length: c.length })),
-    advice: 'Use trunc(x, n).',
+    advice: 'Use trunc(x, n) when the third argument is non-zero. With 0 it is ordinary rounding: drop the argument.',
   },
   {
     id: 'PG-NUM-007',
     severity: 'info',
     category: 'number',
-    title: 'ROUND on floating point rounds half to even in PostgreSQL',
+    title: 'ROUND(x, n) only accepts numeric in PostgreSQL',
     check: (ctx) => ctx.calls('ROUND').filter((c) => c.args.length === 2).map((c) => ({ index: c.index, length: c.length })),
     aggregate: true,
-    advice: 'numeric rounds half away from zero (as SQL Server does); double precision does not. Cast to numeric before rounding money values.',
+    advice: 'round(double precision, integer) does not exist: write round(x::numeric, n) for float columns. numeric rounds half away from zero, as SQL Server does; single-argument round() on double precision rounds half to even.',
   },
   {
     id: 'PG-STR-001',
@@ -218,7 +221,7 @@ export const rules = [
     category: 'string',
     title: '+ is not string concatenation in PostgreSQL',
     pattern: /'\s*\+|\+\s*N?'/g,
-    advice: "Use || or concat(). || returns NULL if either side is NULL, as SQL Server's + does; concat() treats NULL as ''. '1' + 1 is arithmetic in SQL Server and an error in PostgreSQL.",
+    advice: "Use || or concat(). || returns NULL if either side is NULL, as SQL Server's + does; concat() treats NULL as ''. SQL Server also converts a text column to a number for col + 1; PostgreSQL raises an error unless the text is an untyped literal.",
   },
   {
     id: 'PG-STR-002',

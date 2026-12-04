@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CHECK RULES NOW FALL BACK TO THE RULE-LEVEL MESSAGE SO DETAILED MESSAGES ARE SHOWN                                                            |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: RULE ENGINE WITH PATTERN AND CHECK RULES, AGGREGATION, OPT-IN RULES AND INLINE SUPPRESSION DIRECTIVES                        |
 */
 import { mask } from './lexer.js';
@@ -127,7 +128,7 @@ export function analyse(source, options = {}) {
       severity: h.severity || rule.severity,
       category: rule.category,
       title: rule.title,
-      message: h.message || rule.title,
+      message: h.message || (rule.check && rule.message ? resolve(rule.message) : rule.title),
       advice: h.advice !== undefined ? h.advice : resolve(rule.advice),
       line: h.line,
       column: h.column,

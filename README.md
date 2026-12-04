@@ -199,7 +199,7 @@ These run without error and return different results. They are the main reason t
 | `PG-CASE-001/002/003` | `name = 'rice'` finds a stored `Rice` (default collation) | Finds nothing. Trailing spaces also stop being ignored |
 | `PG-NULL-005` | `ORDER BY` puts NULLs first | NULLs last |
 | `PG-NULL-004` | `UNIQUE` allows one NULL | Allows many |
-| `PG-DML-004` | `UPDATE t SET ... FROM t JOIN u` | `t` in `FROM` is a second copy: every row is updated |
+| `PG-DML-004` | `UPDATE t SET ... FROM t AS x JOIN u` updates the matching rows | `x` is a second copy of `t`: every row can be updated |
 | `PG-DML-003` | `TOP 1` without `ORDER BY` returns clustered-key order | Arbitrary row |
 | `PG-NUM-003` | `LOG(x)` is the natural logarithm | `log(x)` is base 10 |
 | `PG-NUM-004` | `a ^ b` is XOR | Power |

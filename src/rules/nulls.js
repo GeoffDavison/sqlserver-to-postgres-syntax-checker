@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | REPLACED REMOVED LC_COLLATE SETTING WITH DATCOLLATE IN ORDER BY ADVICE                                                                       |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: NULL HANDLING RULES FOR EQUALS NULL, ANSI_NULLS, ISNULL, UNIQUE CONSTRAINTS AND ORDER BY NULL ORDERING                      |
 */
 import { prevWord } from '../scan.js';
@@ -52,6 +53,6 @@ export const rules = [
     pattern: /\bORDER\s+BY\b(?!\s*\(\s*SELECT\s+NULL\s*\))/gi,
     advice:
       'SQL Server sorts NULLs first on ASC and last on DESC; PostgreSQL does the opposite. Add NULLS FIRST to ASC keys and NULLS LAST to DESC keys to keep the old order. ' +
-      'Text order follows the database collation (case-insensitive under SQL Server defaults): check lc_collate, or use COLLATE "und-x-icu".',
+      'Text order follows the database collation (case-insensitive under SQL Server defaults): check datcollate in pg_database, or use COLLATE "und-x-icu".',
   },
 ];

@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | IDENTIFIER LIMIT STATED IN BYTES                                                                                                             |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: IDENTIFIER CASE AND NAMING RULES FOR TABLE AND COLUMN NAMES, ALIASES, QUOTING, RESERVED WORDS, LENGTH AND MULTI-PART NAMES  |
 */
 
@@ -126,7 +127,7 @@ export const rules = [
     id: 'PG-IDENT-007',
     severity: 'warning',
     category: 'identifier',
-    title: 'Identifier longer than 63 characters is truncated by PostgreSQL',
+    title: 'Identifier longer than 63 bytes is truncated by PostgreSQL',
     check: (ctx) => {
       const hits = [];
       const re = /[A-Za-z_][\w$]{63,}|\[ {64,}\]/g;

@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | CLARIFIED CASE COMPARISON MESSAGE TO REFER TO THE STORED VALUE                                                                               |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: CASE SENSITIVITY AND COLLATION RULES FOR TEXT COMPARISON, LIKE, IN, SIMPLE CASE, COLLATE, REPLACE AND GROUPING              |
 */
 import { prevWord } from '../scan.js';

@@ -1,6 +1,7 @@
 /*
 | Version | Date       | Author | Change Summary                                                                                                                               |
 |---------|------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.1     | 2026-12-04 | GD/G   | ADDED CASES FOR LOG10 AND DATEADD WITH A STRING LITERAL                                                                                      |
 | 1.0     | 2026-12-03 | GD/G   | INITIAL VERSION: TABLE-DRIVEN TESTS FOR POSITIVE AND NEGATIVE RULE MATCHES, MASKING, SUPPRESSION AND FIXTURE SCAN                            |
 */
 import { test } from 'node:test';
@@ -50,6 +51,8 @@ const cases = [
   ["SELECT CHARINDEX('a', b)", ['PG-FUNC-004'], []],
   ["SELECT STRING_AGG(a, ',') WITHIN GROUP (ORDER BY a)", ['PG-FUNC-005'], []],
   ['SELECT LOG(x)', ['PG-NUM-003'], []],
+  ['SELECT LOG10(x)', [], ['PG-FUNC-001']],
+  ["SELECT DATEADD(day, 1, '2024-01-31')", ['PG-DATE-003'], []],
   ['SELECT AVG(qty)', ['PG-NUM-001'], []],
   ['SELECT a ^ b', ['PG-NUM-004'], []],
   ["SELECT * FROM t WHERE a LIKE '[^a]%'", ['PG-STR-002'], ['PG-NUM-004']],
