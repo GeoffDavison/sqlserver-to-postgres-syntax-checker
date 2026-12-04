@@ -269,6 +269,28 @@ Patterns run on a masked copy of the script (comments, strings and quoted identi
 npm test
 ```
 
+## Background
+
+The first version of this tool was announced with the post below.
+
+> A SQL Server to PostgreSQL migration that compiles and runs is not finished.
+>
+> The queries that hurt are the ones that run. `WHERE name = 'rice'` finds a row stored as 'Rice' in SQL Server. In PostgreSQL it returns nothing, and the API still says 200 OK.
+>
+> Case sensitivity is one of many. A few more that fail quietly:
+>
+> - `ORDER BY` puts NULLs first in SQL Server and last in PostgreSQL
+> - `UPDATE t ... FROM t AS x JOIN u` can update every row
+> - `LOG(x)` changes from natural log to base 10
+> - `CAST(1.9 AS INT)` gives 1, then 2
+> - `SELECT OrderId` comes back as `orderid`, so `row.OrderId` is undefined in your Node code
+>
+> So I built sqlpg-check. It scans SQL Server scripts and flags what will not run and what will run differently, with a fix for each finding.
+>
+> It is a pattern-based linter, not a parser, so expect some false positives. It does not replace testing with mixed-case data and NULLs.
+
+The graphic at the top of this page is also available as [docs/infographic.png](docs/infographic.png), with its source in [docs/infographic.html](docs/infographic.html).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
